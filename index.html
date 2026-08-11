@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Análisis de Datos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --paper: #FAF9F5;
+    --paper-2: #F1EFE7;
+    --ink: #14213D;
+    --ink-soft: #4A5470;
+    --teal: #2A9D8F;
+    --amber: #E0A438;
+    --line: #DAD5C7;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:inherit; text-decoration:none;}
+
+  ::selection{background:var(--amber); color:var(--ink);}
+
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(250,249,245,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; justify-content:space-between; align-items:center;
+    height:60px;
+  }
+  .logo{
+    font-family:var(--mono); font-weight:600; font-size:14px;
+    letter-spacing:0.02em;
+  }
+  .logo .dot{color:var(--teal);}
+  .navlinks{display:flex; gap:28px; font-family:var(--mono); font-size:13px;}
+  .navlinks a{color:var(--ink-soft); transition:color .2s;}
+  .navlinks a:hover{color:var(--ink);}
+
+  /* ---------- HERO / QUERY CONSOLE ---------- */
+  header{padding:72px 0 56px;}
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; color:var(--teal);
+    letter-spacing:0.08em; text-transform:uppercase; margin-bottom:18px;
+  }
+
+  .console{
+    background:var(--ink);
+    border-radius:10px;
+    padding:0;
+    overflow:hidden;
+    box-shadow:0 20px 50px -20px rgba(20,33,61,0.35);
+  }
+  .console-bar{
+    display:flex; gap:7px; align-items:center;
+    padding:12px 16px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .console-bar span{width:10px; height:10px; border-radius:50%; display:inline-block;}
+  .console-bar .r{background:#E5645C;}
+  .console-bar .y{background:#E0A438;}
+  .console-bar .g{background:#2A9D8F;}
+  .console-title{
+    font-family:var(--mono); font-size:12px; color:rgba(255,255,255,0.4);
+    margin-left:8px;
+  }
+  .console-body{
+    padding:28px 24px 32px;
+    font-family:var(--mono);
+    font-size:15px;
+    color:#DCE6E4;
+  }
+  .console-body .prompt{color:var(--teal);}
+  .console-line{white-space:pre-wrap;}
+  #typed{color:#F2EFE3;}
+  .cursor{
+    display:inline-block; width:8px; height:16px;
+    background:var(--amber); vertical-align:text-bottom;
+    animation:blink 1s step-end infinite;
+    margin-left:2px;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  .result-row{
+    margin-top:20px; padding-top:18px;
+    border-top:1px dashed rgba(255,255,255,0.15);
+    opacity:0; transform:translateY(6px);
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  .result-row.show{opacity:1; transform:translateY(0);}
+  .result-row .col-labels{
+    display:grid; grid-template-columns:1fr 2fr;
+    font-size:11px; color:rgba(255,255,255,0.35); margin-bottom:6px;
+    text-transform:uppercase; letter-spacing:0.05em;
+  }
+  .result-row .col-values{
+    display:grid; grid-template-columns:1fr 2fr;
+    font-size:16px;
+  }
+  .result-row .col-values .name{color:#F2EFE3; font-weight:600;}
+  .result-row .col-values .role{color:var(--amber);}
+
+  .hero-sub{
+    margin-top:26px; max-width:560px;
+    color:var(--ink-soft); font-size:16px;
+  }
+  .hero-cta{
+    margin-top:28px; display:flex; gap:14px; flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--mono); font-size:13px; padding:11px 20px;
+    border-radius:6px; border:1px solid var(--ink);
+    transition:all .2s;
+  }
+  .btn-solid{background:var(--ink); color:var(--paper);}
+  .btn-solid:hover{background:var(--teal); border-color:var(--teal);}
+  .btn-outline{border-color:var(--line); color:var(--ink);}
+  .btn-outline:hover{border-color:var(--ink);}
+
+  /* ---------- SCHEMA SECTION DIVIDER ---------- */
+  .schema-head{
+    display:flex; align-items:baseline; gap:12px;
+    margin:80px 0 32px;
+  }
+  .schema-head .tag{
+    font-family:var(--mono); font-size:12px; color:var(--paper);
+    background:var(--ink); padding:4px 10px; border-radius:4px;
+  }
+  .schema-head h2{
+    font-family:var(--mono); font-size:22px; font-weight:600;
+  }
+  .schema-head .rule{
+    flex:1; height:1px; background:var(--line);
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{
+    display:grid; grid-template-columns:1.2fr 1fr; gap:40px;
+    align-items:start;
+  }
+  .about-grid p{color:var(--ink-soft); margin-bottom:14px; font-size:15.5px;}
+  .about-grid p:last-child{margin-bottom:0;}
+  .fact-list{
+    font-family:var(--mono); font-size:13px;
+    border-left:2px solid var(--teal); padding-left:16px;
+  }
+  .fact-list div{margin-bottom:12px;}
+  .fact-list .k{color:var(--ink-soft); display:block; font-size:11px; text-transform:uppercase; letter-spacing:0.05em;}
+  .fact-list .v{color:var(--ink); font-weight:600;}
+
+  /* ---------- SKILLS ---------- */
+  .skill-table{
+    display:grid; gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .skill-row{
+    display:grid; grid-template-columns:160px 1fr;
+    background:var(--paper);
+  }
+  .skill-row .cell{padding:16px 20px;}
+  .skill-row .k{
+    font-family:var(--mono); font-size:12px; color:var(--teal);
+    text-transform:uppercase; letter-spacing:0.05em;
+    background:var(--paper-2);
+    display:flex; align-items:center;
+  }
+  .skill-row .tools{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  }
+  .pill{
+    font-family:var(--mono); font-size:12.5px;
+    padding:5px 12px; border-radius:20px;
+    border:1px solid var(--line); color:var(--ink-soft);
+  }
+
+  /* ---------- PROJECTS ---------- */
+  .project-card{
+    border:1px solid var(--line); border-radius:10px;
+    margin-bottom:24px; overflow:hidden;
+    background:var(--paper);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .project-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 16px 32px -18px rgba(20,33,61,0.25);
+  }
+  .project-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding:22px 24px 0;
+  }
+  .project-id{
+    font-family:var(--mono); font-size:12px; color:var(--ink-soft);
+  }
+  .project-status{
+    font-family:var(--mono); font-size:11px; color:var(--teal);
+    border:1px solid var(--teal); padding:3px 9px; border-radius:20px;
+  }
+  .project-body{padding:14px 24px 22px;}
+  .project-body h3{font-size:19px; margin-bottom:8px;}
+  .project-body p{color:var(--ink-soft); font-size:14.5px; margin-bottom:14px;}
+  .project-tags{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .tag-mini{
+    font-family:var(--mono); font-size:11px; color:var(--ink-soft);
+    background:var(--paper-2); padding:3px 9px; border-radius:4px;
+  }
+  .project-links{display:flex; gap:16px; font-family:var(--mono); font-size:13px;}
+  .project-links a{color:var(--ink); border-bottom:1px solid var(--ink);}
+  .project-links a:hover{color:var(--teal); border-color:var(--teal);}
+  .placeholder-note{
+    font-family:var(--mono); font-size:11.5px; color:#B08A2E;
+    background:#FBF3E1; border:1px dashed #E0A438;
+    padding:8px 12px; border-radius:6px; margin-top:12px;
+  }
+
+  /* ---------- CONTACT ---------- */
+  .contact-console{
+    background:var(--ink); border-radius:10px; padding:36px;
+    color:var(--paper);
+  }
+  .contact-console .eyebrow{color:var(--amber);}
+  .contact-console h2{font-size:26px; margin-bottom:10px;}
+  .contact-console p{color:rgba(250,249,245,0.7); max-width:480px; margin-bottom:24px;}
+  .contact-links{display:flex; gap:16px; flex-wrap:wrap;}
+  .contact-links a{
+    font-family:var(--mono); font-size:13px;
+    border:1px solid rgba(250,249,245,0.3); padding:10px 18px; border-radius:6px;
+    transition:all .2s;
+  }
+  .contact-links a:hover{background:var(--teal); border-color:var(--teal);}
+
+  footer{
+    padding:36px 0 60px; text-align:center;
+    font-family:var(--mono); font-size:12px; color:var(--ink-soft);
+  }
+
+  @media (max-width:720px){
+    .about-grid{grid-template-columns:1fr;}
+    .skill-row{grid-template-columns:1fr;}
+    .skill-row .k{padding:10px 20px;}
+    .navlinks{gap:16px; font-size:11px;}
+    .result-row .col-labels, .result-row .col-values{grid-template-columns:1fr;}
+    header{padding:48px 0 40px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">franco_lonello_serra<span class="dot">.</span>data</div>
+    <div class="navlinks">
+      <a href="#sobre-mi">sobre_mi</a>
+      <a href="#habilidades">habilidades</a>
+      <a href="#proyectos">proyectos</a>
+      <a href="#contacto">contacto</a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap">
+  <div class="eyebrow">// portfolio de análisis de datos</div>
+  <div class="console">
+    <div class="console-bar">
+      <span class="r"></span><span class="y"></span><span class="g"></span>
+      <span class="console-title">consulta.sql</span>
+    </div>
+    <div class="console-body">
+      <div class="console-line"><span class="prompt">postgres=#</span> <span id="typed"></span><span class="cursor" id="cursor"></span></div>
+      <div class="result-row" id="resultRow">
+        <div class="col-labels"><div>nombre</div><div>especialidad</div></div>
+        <div class="col-values"><div class="name">Franco Lonello Serra</div><div class="role">Analista de Datos — Python · SQL · BI</div></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hero-sub">
+    Transformo datos crudos en decisiones: limpieza y análisis con Python y SQL,
+    y dashboards que cuentan la historia en Power BI.
+  </p>
+
+  <div class="hero-cta">
+    <a href="#proyectos" class="btn btn-solid">Ver proyectos</a>
+    <a href="#contacto" class="btn btn-outline">Contactarme</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="sobre-mi">
+    <div class="schema-head">
+      <span class="tag">01</span>
+      <h2>sobre_mi</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="about-grid">
+      <div>
+        <p>Soy analista de datos en formación, enfocado en convertir datasets desordenados en
+        respuestas claras para decisiones de negocio.</p>
+        <p>Mi proceso típico: entender la pregunta de negocio, limpiar y explorar los datos en Python,
+        escribir consultas SQL para extraer lo relevante, y comunicar hallazgos con visualizaciones
+        claras en Power BI.</p>
+      </div>
+      <div class="fact-list">
+        <div><span class="k">Ubicación</span><span class="v">Buenos Aires, AR</span></div>
+        <div><span class="k">Buscando</span><span class="v">Rol Jr — Análisis de Datos</span></div>
+        <div><span class="k">Disponibilidad</span><span class="v">Remoto / Presencial / Híbrido</span></div>
+        <div><span class="k">Formación</span><span class="v">Tecnicatura Universitaria en Programación (UTN) - Curso Data Analyst (DigitalHouse)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="habilidades">
+    <div class="schema-head">
+      <span class="tag">02</span>
+      <h2>habilidades</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="skill-table">
+      <div class="skill-row">
+        <div class="cell k">Lenguajes</div>
+        <div class="cell tools">
+          <span class="pill">Python</span>
+          <span class="pill">SQL</span>
+        </div>
+      </div>
+      <div class="skill-row">
+        <div class="cell k">BI / Visualización</div>
+        <div class="cell tools">
+          <span class="pill">Power BI</span>
+          <span class="pill">Excel</span>
+        </div>
+      </div>
+      <div class="skill-row">
+        <div class="cell k">Otras</div>
+        <div class="cell tools">
+          <span class="pill">Git / GitHub</span>
+          <span class="pill">Estadística descriptiva</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="proyectos">
+    <div class="schema-head">
+      <span class="tag">03</span>
+      <h2>proyectos</h2>
+      <div class="rule"></div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-top">
+        <span class="project-id">proyecto_01</span>
+        <span class="project-status">completo</span>
+      </div>
+      <div class="project-body">
+        <h3>Limpieza y transformación — Netflix Titles</h3>
+        <p>Preparación de un dataset de 8,790 títulos de Netflix para su análisis: separación
+        de la columna "duration" (mezclaba minutos y temporadas en un mismo texto) en valores
+        numéricos usables, extracción del género principal desde una columna con múltiples
+        categorías por fila, y evaluación de columnas sin valor analítico.</p>
+        <div class="project-tags">
+          <span class="tag-mini">Python</span>
+          <span class="tag-mini">pandas</span>
+          <span class="tag-mini">Regex</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/FrancoMLS/netflix-data-cleaning" target="_blank">Repositorio</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-top">
+        <span class="project-id">proyecto_02</span>
+        <span class="project-status">completo</span>
+      </div>
+      <div class="project-body">
+        <h3>Análisis de lanzamientos espaciales (1957–2020)</h3>
+        <p>Exploración de 4,324 misiones espaciales resolviendo las mismas preguntas de negocio
+        con Python y SQL: qué organización lanzó más misiones, cómo evolucionó el costo promedio,
+        estacionalidad de lanzamientos, y evolución de la tasa de éxito por año y por país.</p>
+        <div class="project-tags">
+          <span class="tag-mini">Python</span>
+          <span class="tag-mini">SQL</span>
+          <span class="tag-mini">matplotlib</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/FrancoMLS/lanzamientos-espaciales" target="_blank">Repositorio</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-top">
+        <span class="project-id">proyecto_03</span>
+        <span class="project-status">completo</span>
+      </div>
+      <div class="project-body">
+        <h3>Dashboard de productos Amazon — Power BI</h3>
+        <p>Dashboard interactivo sobre 1,465 productos: precio promedio general y por categoría,
+        correlación entre precio y calificación, y rango de precios (mínimo/mediana/máximo) por
+        categoría, detectando outliers en Electronics, Home&Kitchen y Computers&Accessories.
+        Limpieza de datos en Power Query, incluyendo resolución de un problema de configuración
+        regional en la conversión numérica.</p>
+        <div class="project-tags">
+          <span class="tag-mini">Power BI</span>
+          <span class="tag-mini">Power Query</span>
+          <span class="tag-mini">DAX</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/FrancoMLS/amazon-products-dashboard" target="_blank">Repositorio</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto">
+    <div class="schema-head">
+      <span class="tag">04</span>
+      <h2>contacto</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="contact-console">
+      <div class="eyebrow">// conectemos</div>
+      <h2>¿Buscás un analista de datos en tu equipo?</h2>
+      <p>Estoy abierto a oportunidades en análisis de datos. Escribime o mirá mi código.</p>
+      <div class="contact-links">
+        <a href="mailto:francolonelloserra@gmail.com">francolonelloserra@gmail.com</a>
+        <a href="">LinkedIn</a>
+        <a href="https://github.com/FrancoMLS">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  hecho con python, sql y café — © <span id="year"></span>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const text = "SELECT nombre, especialidad FROM analistas WHERE resultados = 'reales';";
+  const typedEl = document.getElementById('typed');
+  const cursorEl = document.getElementById('cursor');
+  const resultRow = document.getElementById('resultRow');
+  let i = 0;
+
+  function type(){
+    if(i < text.length){
+      typedEl.textContent += text.charAt(i);
+      i++;
+      setTimeout(type, 22);
+    } else {
+      setTimeout(()=>{
+        resultRow.classList.add('show');
+      }, 300);
+    }
+  }
+  window.addEventListener('load', ()=> setTimeout(type, 400));
+</script>
+
+</body>
+</html>
